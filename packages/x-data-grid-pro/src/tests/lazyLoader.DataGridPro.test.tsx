@@ -239,4 +239,26 @@ describe('<DataGridPro /> - Lazy loader', () => {
     act(() => apiRef.current?.unstable_replaceRows(0, newRows));
     expect(getColumnValues(1)).to.deep.equal(['Jim', 'Jack', 'Mike']);
   });
+
+  it('should provide a reason in onRowSelectionModelChange when a row is selected via API', () => {
+    const handleRowSelectionModelChange = vi.fn();
+    render(
+      <TestLazyLoader
+        rowCount={5}
+        autoHeight={isJSDOM}
+        checkboxSelection
+        onRowSelectionModelChange={handleRowSelectionModelChange}
+      />,
+    );
+
+    act(() => {
+      apiRef.current?.selectRow(1, true);
+    });
+
+    expect(handleRowSelectionModelChange.mock.calls.length).to.be.greaterThan(0);
+    const [, reason] = handleRowSelectionModelChange.mock.calls[
+      handleRowSelectionModelChange.mock.calls.length - 1
+    ];
+    expect(reason).not.to.equal(undefined);
+  });
 });
